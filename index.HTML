@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>TikTok Video Downloader</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #000000, #1a1a1a);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            background: #111;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.6);
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 15px;
+            font-size: 22px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            outline: none;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #ff0050;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #e60045;
+        }
+
+        .result {
+            margin-top: 20px;
+            display: none;
+        }
+
+        .result p {
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .download-btn {
+            display: inline-block;
+            padding: 10px 15px;
+            background: #00c853;
+            color: white;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .error {
+            margin-top: 15px;
+            color: #ff5252;
+            font-size: 14px;
+        }
+
+        .loader {
+            display: none;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>TikTok Video Downloader</h1>
+
+    <input type="text" id="tiktokUrl" placeholder="Paste TikTok video URL">
+
+    <button onclick="downloadVideo()">Download</button>
+
+    <div class="loader" id="loader">⏳ Processing...</div>
+
+    <div class="result" id="result">
+        <p id="videoTitle"></p>
+        <a id="downloadLink" class="download-btn" download>Download Video</a>
+    </div>
+
+    <div class="error" id="error"></div>
+</div>
+
+<script>
+    async function downloadVideo() {
+        const urlInput = document.getElementById("tiktokUrl").value.trim();
+        const loader = document.getElementById("loader");
+        const result = document.getElementById("result");
+        const error = document.getElementById("error");
+
+        result.style.display = "none";
+        error.innerText = "";
+
+        if (!urlInput) {
+            error.innerText = "Please paste a TikTok video link.";
+            return;
+        }
+
+        loader.style.display = "block";
+
+        try {
+            const apiUrl = `https://www.tikwm.com/api/?url=${encodeURIComponent(urlInput)}`;
+
+            const response = await fetch(apiUrl);
+            const data = await response.json();
+
+            if (data.code !== 0) {
+                throw new Error("Invalid TikTok URL or API error.");
+            }
+
+            const videoUrl = data.data.play;
+            const title = data.data.title || "tiktok-video";
+
+            document.getElementById("videoTitle").innerText = title;
+            const downloadLink = document.getElementById("downloadLink");
+            downloadLink.href = videoUrl;
+            downloadLink.setAttribute("download", `${title}.mp4`);
+
+            result.style.display = "block";
+
+        } catch (err) {
+            error.innerText = "Failed to fetch video. Please try again.";
+        } finally {
+            loader.style.display = "none";
+        }
+    }
+</script>
+
+</body>
+</html>
